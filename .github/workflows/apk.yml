@@ -1,0 +1,28 @@
+name: Build APK
+on:
+  push:
+    tags: ['ff-v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.5' }
+      - name: Build
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk FFSensLab.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: FFSensLab, path: FFSensLab.apk }
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: gh release create "${GITHUB_REF_NAME}" FFSensLab.apk --title "FF Sensitivity Lab ${GITHUB_REF_NAME}" --notes "Android app: reads real device model, RAM, chip, screen, DPI, refresh rate." 

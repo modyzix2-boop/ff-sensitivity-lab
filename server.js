@@ -136,8 +136,10 @@ async function runGenerate(job, d) {
     const queries = [
       `${nm} free fire sensitivity settings`,
       `${nm} free fire best sensitivity dpi fire button size`,
-      `site:youtube.com ${nm} free fire sensitivity`,
-      `site:tiktok.com ${nm} free fire sensitivity`,
+      `site:youtube.com "${nm}" free fire sensitivity`,
+      `site:youtube.com/shorts "${nm}" best sensitivity settings`,
+      `site:tiktok.com "${nm}" free fire sensitivity`,
+      `site:tiktok.com/discover ${nm} free fire sensitivity`,
       `site:reddit.com ${nm} free fire sensitivity`,
       `site:facebook.com OR site:instagram.com ${nm} free fire sensitivity`,
       `حساسية فري فاير ${nm}`,

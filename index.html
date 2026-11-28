@@ -57,6 +57,7 @@ a{color:var(--ac2);word-break:break-all}
 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .kv>div{background:var(--card2);border-radius:10px;padding:10px 4px}
 .kv small{display:block;color:var(--mut);font-size:11px}
+.kvlist{display:grid;gap:4px;font-size:12px}.kvlist>div{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:8px;padding:6px 10px}.kvlist span{color:var(--mut)}.kvlist b{text-align:left;word-break:break-all}
 </style>
 </head>
 <body>
@@ -159,7 +160,30 @@ function loadForm(){try{const f=JSON.parse(localStorage.getItem('ffs_form')||'{}
 ['dev','kind','res','chip','ram','hz','dpi'].forEach(k=>$('#'+k).addEventListener('change',persistForm));
 
 // ---- detection ----
+function nativeDetect(){
+  let o;try{o=JSON.parse(window.FFNative.info())}catch(e){return false}
+  if(!o||o.error)return false;
+  const code=(o.model||'').toUpperCase();const mapped=CODES[code.slice(0,7)];
+  const brand=(o.manufacturer||'');const cap=brand.charAt(0).toUpperCase()+brand.slice(1);
+  const nm=mapped||o.device_name||(cap+' '+o.model);
+  $('#dev').value=nm;
+  const w=Math.max(o.width_px,o.height_px),h=Math.min(o.width_px,o.height_px);
+  $('#res').value=w+'x'+h;
+  $('#chip').value=o.soc_model||o.hardware||'';
+  $('#ram').value=Math.round(o.ram_bytes/1073741824);
+  $('#hz').value=Math.round(o.refresh_hz);
+  $('#dpi').value=o.density_dpi;
+  $('#kind').value=o.smallest_width_dp>=600?'tablet':'phone';
+  const rows=[['الموديل (كود)',o.model],['الشركة',o.manufacturer],['اسم الجهاز',o.device_name||'-'],['المعالج',(o.soc_manufacturer?o.soc_manufacturer+' ':'')+(o.soc_model||o.hardware)],['عدد الأنوية / المعمارية',o.cores+' / '+o.abi],['الرام',(o.ram_bytes/1073741824).toFixed(1)+' GB'],['الشاشة',w+'x'+h+' بكسل'],['الـDPI الحالي (بعد أي تعديل في خيارات المطور)',o.density_dpi],['Smallest width',o.smallest_width_dp+' dp'],['معدل التحديث',o.refresh_hz.toFixed(0)+' Hz'],['أوضاع الشاشة',(o.modes||[]).join(' , ')],['أندرويد',o.android+' (SDK '+o.sdk+')']];
+  $('#detNote').innerHTML='<div class="kvlist">'+rows.map(r=>`<div><span>${esc(r[0])}</span><b dir="ltr">${esc(r[1])}</b></div>`).join('')+'</div>'+(mapped?'':'<div style="margin-top:6px">الكود مش معروف عندي، دوس "هات المواصفات من النت" لو الاسم مش مظبوط.</div>');
+  persistForm();return true;
+}
 $('#detBtn').onclick=()=>{
+  if(window.FFNative&&nativeDetect())return;
+  $('#detNote').innerHTML='<div class="warn">المتصفح مش بيدي المواقع بيانات الجهاز الحقيقية (الرام والـDPI والمعالج). عشان الكشف الكامل نزّل تطبيق الأندرويد: <a href="https://github.com/modyzix2-boop/ff-sensitivity-lab/releases/latest" target="_blank" rel="noopener">صفحة التنزيل</a>. هنا هحاول بالمتاح بس.</div>';
+  browserDetect(true);
+};
+function browserDetect(keep){
   const ua=navigator.userAgent;const note=$('#detNote');
   const m=ua.match(/\b(SM-[A-Z]\d{3}[A-Z0-9]*|[A-Z]{2,4}-[A-Z0-9]{3,8})\b/);
   const w=Math.round(Math.max(screen.width,screen.height)*devicePixelRatio),h=Math.round(Math.min(screen.width,screen.height)*devicePixelRatio);
@@ -170,8 +194,8 @@ $('#detBtn').onclick=()=>{
   else out.push(isIOS?'الأيفون والأيباد مبيقولوش موديلهم للمواقع. اكتبه.':'المتصفح مخبّي اسم الجهاز (وأحيانًا بيبقى في وضع "موقع الكمبيوتر"). اكتب اسمه.');
   out.push('دقة الشاشة اللي المتصفح شايفها: '+w+'x'+h+' ، التحديث بيتحدد من المواصفات.');
   out.push('الـDPI مبيتقاسش من المتصفح بدقة، اكتبه إنت من خيارات المطور.');
-  note.innerHTML=out.map(esc).join('<br>');persistForm();
-};
+  if(keep)note.innerHTML+='<div style="margin-top:6px">'+out.map(esc).join('<br>')+'</div>';else note.innerHTML=out.map(esc).join('<br>');persistForm();
+}
 $('#specBtn').onclick=async()=>{
   const n=$('#dev').value.trim();if(n.length<3){$('#detNote').textContent='اكتب اسم الجهاز الأول.';return}
   $('#specBtn').disabled=true;$('#detNote').textContent='بدوّر على مواصفات '+n+' ...';
