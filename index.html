@@ -173,8 +173,8 @@ function nativeDetect(){
   $('#ram').value=Math.round(o.ram_bytes/1073741824);
   $('#hz').value=Math.round(o.refresh_hz);
   $('#dpi').value=o.density_dpi;
-  $('#kind').value=o.smallest_width_dp>=600?'tablet':'phone';
-  const rows=[['الموديل (كود)',o.model],['الشركة',o.manufacturer],['اسم الجهاز',o.device_name||'-'],['المعالج',(o.soc_manufacturer?o.soc_manufacturer+' ':'')+(o.soc_model||o.hardware)],['عدد الأنوية / المعمارية',o.cores+' / '+o.abi],['الرام',(o.ram_bytes/1073741824).toFixed(1)+' GB'],['الشاشة',w+'x'+h+' بكسل'],['الـDPI الحالي (بعد أي تعديل في خيارات المطور)',o.density_dpi],['Smallest width',o.smallest_width_dp+' dp'],['معدل التحديث',o.refresh_hz.toFixed(0)+' Hz'],['أوضاع الشاشة',(o.modes||[]).join(' , ')],['أندرويد',o.android+' (SDK '+o.sdk+')']];
+  const diag=Math.hypot(o.width_px/(o.xdpi||o.density_dpi),o.height_px/(o.ydpi||o.density_dpi));$('#kind').value=(diag>=7||/tab|pad/i.test(nm))?'tablet':'phone';
+  const rows=[['الموديل (كود)',o.model],['الشركة',o.manufacturer],['اسم الجهاز',o.device_name||'-'],['المعالج',(o.soc_manufacturer?o.soc_manufacturer+' ':'')+(o.soc_model||o.hardware)],['عدد الأنوية / المعمارية',o.cores+' / '+o.abi],['الرام',(o.ram_bytes/1073741824).toFixed(1)+' GB'],['الشاشة',w+'x'+h+' بكسل'],['الـDPI الحالي (بعد أي تعديل في خيارات المطور)',o.density_dpi],['حجم الشاشة الفعلي',(Math.hypot(o.width_px/(o.xdpi||o.density_dpi),o.height_px/(o.ydpi||o.density_dpi))).toFixed(1)+' بوصة'],['معدل التحديث',o.refresh_hz.toFixed(0)+' Hz'],['أوضاع الشاشة',(o.modes||[]).join(' , ')],['أندرويد',o.android+' (SDK '+o.sdk+')']];
   $('#detNote').innerHTML='<div class="kvlist">'+rows.map(r=>`<div><span>${esc(r[0])}</span><b dir="ltr">${esc(r[1])}</b></div>`).join('')+'</div>'+(mapped?'':'<div style="margin-top:6px">الكود مش معروف عندي، دوس "هات المواصفات من النت" لو الاسم مش مظبوط.</div>');
   persistForm();return true;
 }
