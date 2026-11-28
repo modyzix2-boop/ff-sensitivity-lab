@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر حساسية فري فاير</title>
+<meta name="theme-color" content="#0b0d12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--card:#141823;--card2:#1b2130;--line:#262d40;--tx:#eef1f8;--mut:#98a2b8;--ac:#ff5a1f;--ac2:#ffb020;--ok:#2fd18b;--bad:#ff4d5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif}
+body{background:radial-gradient(900px 500px at 85% -10%,#ff5a1f33,transparent),radial-gradient(700px 400px at 0% 10%,#ffb02022,transparent),var(--bg);min-height:100vh}
+.wrap{max-width:880px;margin:0 auto;padding:18px 14px 80px}
+header{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:24px;box-shadow:0 8px 30px #ff5a1f55}
+h1{font-size:21px;margin:0;font-weight:900}h1 small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.card{background:linear-gradient(180deg,var(--card),#10141d);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.btn{font-family:inherit;border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--ac),#ff7a1f);cursor:pointer;box-shadow:0 6px 22px #ff5a1f44;transition:.15s}
+.btn:active{transform:scale(.97)}.btn.sec{background:var(--card2);box-shadow:none;border:1px solid var(--line);color:var(--tx)}
+.btn[disabled]{opacity:.5;pointer-events:none}.btn.big{width:100%;padding:15px;font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+label{font-size:12px;color:var(--mut);display:block;margin:0 0 5px;font-weight:600}
+input,select,textarea{width:100%;font-family:inherit;font-size:15px;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:700;cursor:pointer}
+.chip.on{background:#ff5a1f22;border-color:var(--ac);color:#ffd2bf}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:11px;color:var(--mut);font-weight:600}.stat span{font-size:15px;font-weight:800;word-break:break-word;direction:ltr;display:block;text-align:right}
+.note{font-size:12.5px;color:var(--mut);line-height:1.7}
+.warn{background:#ffb02014;border:1px solid #ffb02055;color:#ffe2a8;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.7}
+.stage{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.stage:last-child{border:0}
+.dot{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--card2);border:1px solid var(--line)}
+.dot.run{border-color:var(--ac);border-top-color:transparent;animation:sp 0.8s linear infinite}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#04230f}.dot.fail{background:var(--bad);border-color:var(--bad)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stage .t{font-weight:700;font-size:14px}.stage .e{font-size:12px;color:var(--mut);margin-top:2px;direction:auto}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sens .it{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.sens .it .h{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px}
+.sens .it .h em{font-style:normal;font-size:28px;font-weight:900;color:var(--ac2);font-family:Cairo}
+ul.tips{margin:6px 0 0;padding:0 18px 0 0;line-height:1.9;font-size:14px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.b-high{background:#2fd18b22;color:var(--ok)}.b-medium{background:#ffb02022;color:var(--ac2)}.b-low{background:#ff4d5e22;color:var(--bad)}
+.vis{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center}
+.phone{position:relative;width:230px;height:130px;border:3px solid #3a4260;border-radius:22px;background:#0d1018;overflow:hidden}
+.fb{position:absolute;border-radius:50%;background:radial-gradient(circle,#ff5a1f,#c2380f);border:2px solid #ffd2bf88;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}
+.src a{color:#8fb8ff;text-decoration:none;font-size:13px;display:block;padding:5px 0;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.8;max-width:92%;white-space:pre-wrap}
+.msg.u{background:#ff5a1f22;border:1px solid #ff5a1f55;align-self:flex-start}.msg.a{background:var(--card2);border:1px solid var(--line);align-self:flex-end}
+.hide{display:none}
+.shim{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--card2),#2a3248,var(--card2));background-size:200% 100%;animation:sh 1.2s infinite;margin:8px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.tm{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">🎯</div><h1>مختبر حساسية فري فاير<small>بحث حي في النت + ذكاء اصطناعي + مواصفات جهازك</small></h1></header>
+
+<section class="card" id="devCard">
+  <h2>١) جهازك</h2>
+  <button class="btn big" id="findBtn">🔍 دوّر على جهازي</button>
+  <div id="detectOut" class="hide">
+    <div id="detectStages" style="margin-top:12px"></div>
+    <div class="stats" id="stats"></div>
+    <div class="note" id="detectNote" style="margin-top:10px"></div>
+  </div>
+  <div style="margin-top:16px">
+    <label>أو اختار جهازك يدوي</label>
+    <select id="devSel"></select>
+  </div>
+  <div id="custom" class="hide" style="margin-top:10px">
+    <div class="row">
+      <div><label>اسم الجهاز</label><input id="cName" placeholder="مثال: Oppo A57"></div>
+      <div><label>النوع</label><select id="cKind"><option value="phone">موبايل</option><option value="tablet">تابلت</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>الرام (GB)</label><input id="cRam" type="number" inputmode="numeric" placeholder="4"></div>
+      <div><label>المعالج (اختياري)</label><input id="cChip" placeholder="Helio G85"></div>
+      <div><label>معدل التحديث Hz</label><input id="cHz" type="number" inputmode="numeric" placeholder="60"></div>
+      <div><label>حجم الشاشة (بوصة)</label><input id="cIn" type="number" step="0.1" inputmode="decimal" placeholder="6.5"></div>
+    </div>
+  </div>
+  <div id="picked" class="stats"></div>
+  <div class="note" style="margin-top:10px">المتصفح مش دايمًا بيعرّف باسم الجهاز بالظبط، وبعض الأجهزة (زي الأيفون) مبتبانش خالص. لو الاسم طلع غلط، اختار جهازك يدوي. المواصفات في القايمة تقريبية وممكن تعدلها.</div>
+</section>
+
+<section class="card">
+  <h2>٢) ولّد الحساسية</h2>
+  <label>عندك مشكلة معينة؟ (اختياري)</label>
+  <input id="fb" placeholder="مثال: الايم بيعدي الراس / السحب بطيء">
+  <div style="height:12px"></div>
+  <button class="btn big" id="genBtn">⚡ ابدأ البحث وولّد الحساسية</button>
+  <div class="note" style="margin-top:10px">ده بيبحث في النت فعلًا ويقرا مصادر ويحلل بالذكاء الاصطناعي، فبياخد حوالي نص دقيقة لدقيقتين. مش هتشوف النتيجة غير لما تخلص.</div>
+</section>
+
+<section class="card hide" id="prog">
+  <h2>جاري التوليد <span id="el" class="note"></span></h2>
+  <div id="stages"></div>
+  <div class="shim"></div><div class="shim" style="width:70%"></div>
+</section>
+
+<section class="hide" id="resWrap">
+  <div class="card">
+    <h2>🎮 حساسية <span id="rDev"></span></h2>
+    <div id="rSum" class="note" style="font-size:14px;color:var(--tx)"></div>
+    <div style="margin-top:10px">ثقة النتيجة: <span class="badge" id="rConf"></span></div>
+    <div class="note" id="rConfWhy" style="margin-top:6px"></div>
+  </div>
+  <div class="card"><h2>الحساسية <span class="note">(المقياس 0 إلى 200)</span></h2><div class="sens" id="rSens"></div></div>
+  <div class="card"><h2>الـDPI وزر الضرب</h2>
+    <div class="stats">
+      <div class="stat"><b>DPI المقترح</b><span id="rDpi"></span></div>
+      <div class="stat"><b>حجم زر الضرب</b><span id="rFbS"></span></div>
+      <div class="stat"><b>شفافية الزر</b><span id="rFbO"></span></div>
+    </div>
+    <div class="note" id="rDpiNote" style="margin-top:10px"></div>
+    <div class="vis" style="margin-top:14px"><div class="phone" id="ph"></div><div class="note" id="rFbP" style="flex:1 1 200px"></div></div>
+  </div>
+  <div class="card"><h2>إزاي تظبط الايم</h2>
+    <div class="vis"><svg width="120" height="200" viewBox="0 0 120 200" id="aimSvg">
+      <circle cx="60" cy="26" r="18" fill="#3a4260"/><rect x="38" y="48" width="44" height="64" rx="14" fill="#2a3248"/><rect x="40" y="112" width="16" height="70" rx="7" fill="#232a3d"/><rect x="64" y="112" width="16" height="70" rx="7" fill="#232a3d"/>
+      <circle id="aimDot" cx="60" cy="26" r="9" fill="none" stroke="#ff5a1f" stroke-width="3"/><circle id="aimDot2" cx="60" cy="26" r="2.5" fill="#ff5a1f"/></svg>
+      <div style="flex:1 1 220px"><div class="note" id="rAim" style="font-size:14px;color:var(--tx)"></div><ul class="tips" id="rDrag"></ul></div></div>
+  </div>
+  <div class="card"><h2>ضبط الأزرار والجرافيك</h2><ul class="tips" id="rHud"></ul><ul class="tips" id="rGfx"></ul></div>
+  <div class="card"><h2>مصادر استخدمها التحليل</h2><div class="src" id="rSrc"></div>
+    <details style="margin-top:8px"><summary class="note" style="cursor:pointer">كل المصادر اللي لقيتها</summary><div class="src" id="rAll"></div></details>
+    <div class="warn" style="margin-top:12px">الأرقام دي مولّدة بالذكاء الاصطناعي من نتايج بحث ومواصفات جهازك، مش رقم سحري مضمون. جربها في التدريب وعدّل نقطتين لفوق أو لتحت حسب إحساسك. التأثير الحقيقي بيختلف من لاعب للتاني.</div>
+  </div>
+  <div class="card"><h2>💬 اسأل</h2>
+    <div class="chat" id="chat"></div>
+    <div class="row"><input id="q" placeholder="مثال: الايم بيطلع فوق الراس، أعمل إيه؟" style="flex:3 1 220px"><button class="btn" id="askBtn" style="flex:1 1 90px">ابعت</button></div>
+    <div style="height:10px"></div>
+    <button class="btn sec" id="regenBtn" style="width:100%">🔁 ولّد حساسية جديدة بناءً على كلامي</button>
+  </div>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const DEVS=[
+ {id:'taba9',n:'Samsung Galaxy Tab A9',k:'tablet',codes:['SM-X110','SM-X115'],in:8.7,res:'1340x800',hz:60,chip:'Helio G99',ram:4},
+ {id:'taba9p',n:'Samsung Galaxy Tab A9+',k:'tablet',codes:['SM-X210','SM-X215','SM-X216'],in:11,res:'1920x1200',hz:90,chip:'Snapdragon 695',ram:4},
+ {id:'a13',n:'Samsung Galaxy A13',k:'phone',codes:['SM-A135','SM-A137'],in:6.6,res:'2408x1080',hz:60,chip:'Exynos 850',ram:4},
+ {id:'a14',n:'Samsung Galaxy A14',k:'phone',codes:['SM-A145'],in:6.6,res:'2408x1080',hz:90,chip:'Helio G80',ram:4},
+ {id:'a15',n:'Samsung Galaxy A15',k:'phone',codes:['SM-A155'],in:6.5,res:'2340x1080',hz:90,chip:'Helio G99',ram:6},
+ {id:'a04',n:'Samsung Galaxy A04',k:'phone',codes:['SM-A045'],in:6.5,res:'1600x720',hz:60,chip:'Helio P35',ram:3},
+ {id:'a23',n:'Samsung Galaxy A23',k:'phone',codes:['SM-A235'],in:6.6,res:'2408x1080',hz:90,chip:'Snapdragon 680',ram:6},
+ {id:'a32',n:'Samsung Galaxy A32 4G',k:'phone',codes:['SM-A325'],in:6.4,res:'2400x1080',hz:90,chip:'Helio G80',ram:6},
+ {id:'a52',n:'Samsung Galaxy A52',k:'phone',codes:['SM-A525'],in:6.5,res:'2400x1080',hz:90,chip:'Snapdragon 720G',ram:6},
+ {id:'a54',n:'Samsung Galaxy A54',k:'phone',codes:['SM-A546'],in:6.4,res:'2340x1080',hz:120,chip:'Exynos 1380',ram:8},
+ {id:'rn11',n:'Xiaomi Redmi Note 11',k:'phone',codes:[],in:6.43,res:'2400x1080',hz:90,chip:'Snapdragon 680',ram:4},
+ {id:'rn12',n:'Xiaomi Redmi Note 12',k:'phone',codes:[],in:6.67,res:'2400x1080',hz:120,chip:'Snapdragon 685',ram:6},
+ {id:'r12c',n:'Xiaomi Redmi 12C',k:'phone',codes:[],in:6.71,res:'1650x720',hz:60,chip:'Helio G85',ram:4},
+ {id:'px3',n:'Poco X3 NFC',k:'phone',codes:[],in:6.67,res:'2400x1080',hz:120,chip:'Snapdragon 732G',ram:6},
+ {id:'rc55',n:'Realme C55',k:'phone',codes:[],in:6.72,res:'2400x1080',hz:90,chip:'Helio G88',ram:6},
+ {id:'ih30',n:'Infinix Hot 30',k:'phone',codes:[],in:6.78,res:'2460x1080',hz:90,chip:'Helio G88',ram:4},
+ {id:'ts10',n:'Tecno Spark 10',k:'phone',codes:[],in:6.6,res:'1612x720',hz:90,chip:'Helio G37',ram:4},
+ {id:'ip11',n:'iPhone 11',k:'phone',codes:[],in:6.1,res:'1792x828',hz:60,chip:'Apple A13',ram:4},
+ {id:'ip13',n:'iPhone 13',k:'phone',codes:[],in:6.1,res:'2532x1170',hz:60,chip:'Apple A15',ram:4},
+ {id:'ip15p',n:'iPhone 15 Pro',k:'phone',codes:[],in:6.1,res:'2556x1179',hz:120,chip:'Apple A17 Pro',ram:8},
+ {id:'ipad9',n:'iPad 9th gen',k:'tablet',codes:[],in:10.2,res:'2160x1620',hz:60,chip:'Apple A13',ram:3},
+ {id:'custom',n:'جهاز تاني (أدخل المواصفات)',k:'phone',codes:[]}
+];
+const sel=$('#devSel');sel.innerHTML='<option value="">اختار...</option>'+DEVS.map(d=>`<option value="${d.id}">${d.n}</option>`).join('');
+let cur=null, detected={}, lastResult=null, lastReq=null, hist=[];
+function stat(b,s){return `<div class="stat"><b>${b}</b><span>${s}</span></div>`}
+function setCur(d,extra){cur=d;$('#custom').classList.toggle('hide',d.id!=='custom');renderPicked(extra)}
+function renderPicked(){
+  if(!cur||cur.id==='custom'){$('#picked').innerHTML='';return}
+  const p=cur;let h=stat('الجهاز',p.n)+stat('الشاشة',p.in+'" · '+p.res)+stat('التحديث',p.hz+' Hz')+stat('المعالج',p.chip)+stat('الرام (تقريبي)',p.ram+' GB');
+  $('#picked').innerHTML=h;
+}
+sel.onchange=()=>{const d=DEVS.find(x=>x.id===sel.value);if(d)setCur(d)};
+function gather(){
+  if(!cur)return null;
+  if(cur.id==='custom'){
+    const nm=$('#cName').value.trim();if(!nm)return null;
+    return {name:nm,kind:$('#cKind').value,ram:+$('#cRam').value||undefined,chip:$('#cChip').value.trim(),hz:+$('#cHz').value||undefined,screen:$('#cIn').value?$('#cIn').value+'"':'',dpi:detected.density}
+  }
+  return {name:cur.n,kind:cur.k,ram:cur.ram,chip:cur.chip,hz:cur.hz,screen:cur.in+'" '+cur.res,dpi:detected.density}
+}
+// ---------- device detection ----------
+async function measureHz(){return new Promise(r=>{let n=0,t0=0,tl=0;const f=t=>{if(!t0)t0=t;n++;tl=t;if(t-t0<900)requestAnimationFrame(f);else r(Math.round(1000*(n-1)/(tl-t0)))};requestAnimationFrame(f)})}
+function gpu(){try{const c=document.createElement('canvas');const g=c.getContext('webgl')||c.getContext('experimental-webgl');const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):''}catch(e){return ''}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function dstages(list){$('#detectStages').innerHTML=list.map(s=>`<div class="stage"><div class="dot ${s[1]}">${s[1]==='done'?'✓':''}</div><div class="t">${s[0]}</div></div>`).join('')}
+$('#findBtn').onclick=async()=>{
+  $('#findBtn').disabled=true;$('#detectOut').classList.remove('hide');$('#stats').innerHTML='';$('#detectNote').textContent='';
+  const st=[['جاري التعرف على جهازك','run'],['قراءة الشاشة والمعالج والرام','run'],['قياس معدل التحديث الحقيقي','run']];dstages(st);
+  const ua=navigator.userAgent;let model='',platform='',osv='';
+  try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const h=await navigator.userAgentData.getHighEntropyValues(['model','platform','platformVersion']);model=h.model||'';platform=h.platform||'';osv=h.platformVersion||''}}catch(e){}
+  if(!model){const m=ua.match(/;\s*([^;)]+?)\s+Build\//)||ua.match(/Android[^;]*;\s*([^;)]+)\)/);if(m)model=m[1].trim()}
+  if(/iPhone|iPad|Macintosh/.test(ua)&&!model)model='';
+  const isIOS=/iPhone|iPad/.test(ua),isAndroid=/Android/i.test(ua);
+  st[0][1]='done';dstages(st);await sleep(250);
+  const dpr=window.devicePixelRatio||1,sw=screen.width,sh=screen.height;
+  const ram=navigator.deviceMemory,cores=navigator.hardwareConcurrency,g=gpu();
+  st[1][1]='done';dstages(st);
+  const hz=await measureHz();st[2][1]='done';dstages(st);
+  detected={model,hz,density:Math.round(dpr*160),dpr};
+  const matched=DEVS.find(d=>d.codes.some(c=>model.toUpperCase().startsWith(c)));
+  let h='';
+  h+=stat('الموديل (من المتصفح)',model||'غير معروف');
+  if(matched)h+=stat('اتعرفنا عليه',matched.n);
+  h+=stat('الشاشة (بكسل)',Math.round(sw*dpr)+'×'+Math.round(sh*dpr));
+  h+=stat('كثافة الشاشة',Math.round(dpr*160)+' dpi (DPR '+dpr.toFixed(2)+')');
+  h+=stat('معدل التحديث (مقاس)','~'+hz+' Hz');
+  h+=stat('الرام (المتصفح بيعرض حد أقصى 8)',ram?(ram>=8?'8+ GB':ram+' GB'):'غير متاح');
+  h+=stat('أنوية المعالج',cores||'غير متاح');
+  h+=stat('كرت الشاشة',g||'مخفي');
+  h+=stat('النظام',isAndroid?'Android '+(osv||''):isIOS?'iOS':(platform||'غير معروف'));
+  $('#stats').innerHTML=h;
+  if(matched){sel.value=matched.id;setCur(matched);$('#detectNote').innerHTML='✅ اتعرفت على جهازك من كود الموديل. المواصفات تحت من قاعدة بياناتنا، والأرقام اللي فوق مقاسة من جهازك فعلًا.'}
+  else{
+    $('#detectNote').innerHTML=(model?'عرفت كود الموديل ('+model+') بس مش في القايمة بتاعتي. ':'المتصفح مخبّي اسم جهازك. ')+'اختار جهازك من القايمة اللي تحت، أو اختار "جهاز تاني" وأدخل مواصفاته. الأرقام المقاسة فوق هتتبعت للتحليل.';
+    if(isIOS)$('#detectNote').innerHTML+=' (الأيفون والأيباد مبيكشفوش موديلهم للمواقع.)';
+    if(!cur&&!isNaN(hz)){const near=DEVS.filter(d=>d.id!=='custom'&&d.res&&Math.abs(Math.max(...d.res.split('x'))-Math.max(sw,sh)*dpr)<80);if(near.length)$('#detectNote').innerHTML+='<br>أقرب أجهزة بنفس دقة الشاشة: '+near.slice(0,4).map(d=>d.n).join('، ')}
+  }
+  $('#findBtn').disabled=false;
+};
+// ---------- generate ----------
+let timer;
+async function generate(extra){
+  const d=gather();if(!d){alert('اختار جهازك الأول (أو اكتب اسمه لو "جهاز تاني")');return}
+  if(detected.hz&&!d.hz)d.hz=detected.hz;
+  Object.assign(d,extra||{});lastReq=d;
+  $('#genBtn').disabled=true;$('#regenBtn').disabled=true;$('#resWrap').classList.add('hide');$('#prog').classList.remove('hide');$('#stages').innerHTML='';
+  $('#prog').scrollIntoView({behavior:'smooth',block:'start'});
+  let r;try{r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});}catch(e){return fail('مفيش اتصال بالسيرفر')}
+  const j=await r.json();if(!r.ok)return fail(j.error);
+  const t0=Date.now();timer=setInterval(()=>$('#el').textContent='· '+Math.round((Date.now()-t0)/1000)+' ث',500);
+  for(;;){
+    await sleep(1500);
+    let p;try{p=await (await fetch('/api/job/'+j.id)).json()}catch(e){continue}
+    if(p.error&&p.status!=='error'){return fail(p.error)}
+    $('#stages').innerHTML=(p.stages||[]).map(s=>`<div class="stage"><div class="dot ${s.state}">${s.state==='done'?'✓':s.state==='fail'?'!':''}</div><div><div class="t">${esc(s.label)}</div>${s.extra?`<div class="e">${esc(s.extra)}</div>`:''}</div></div>`).join('');
+    if(p.status==='done'){clearInterval(timer);show(p.result);return}
+    if(p.status==='error'){return fail(p.error)}
+  }
+}
+function fail(m){clearInterval(timer);$('#genBtn').disabled=false;$('#regenBtn').disabled=false;$('#stages').innerHTML+=`<div class="warn" style="margin-top:10px">${esc(m||'حصل خطأ')}</div>`}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const NAMES={general:'عام (General)',red_dot:'ريد دوت (Red Dot)',scope_2x:'سكوب ×2',scope_4x:'سكوب ×4',awm:'سكوب AWM',free_look:'النظر الحر (Free Look)'};
+function show(r){
+  lastResult=r;$('#genBtn').disabled=false;$('#regenBtn').disabled=false;$('#prog').classList.add('hide');$('#resWrap').classList.remove('hide');
+  $('#rDev').textContent=r.device;$('#rSum').textContent=r.summary;
+  const c=r.confidence;$('#rConf').className='badge b-'+c.level;$('#rConf').textContent={high:'عالية',medium:'متوسطة',low:'منخفضة'}[c.level];$('#rConfWhy').textContent=c.reason;
+  $('#rSens').innerHTML=Object.keys(NAMES).map(k=>`<div class="it"><div class="h"><span>${NAMES[k]}</span><em>${r.sensitivity[k]}</em></div><div class="bar"><i data-w="${r.sensitivity[k]/2}"></i></div></div>`).join('');
+  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'),50));
+  $('#rDpi').textContent=r.dpi.recommended?r.dpi.recommended+' dpi':'-';$('#rFbS').textContent=r.fire_button.size_percent+'%';$('#rFbO').textContent=r.fire_button.opacity_percent+'%';
+  $('#rDpiNote').textContent=r.dpi.note;$('#rFbP').textContent=r.fire_button.placement;
+  const sz=Math.round(18+r.fire_button.size_percent*0.5);
+  $('#ph').innerHTML=`<div class="fb" style="width:${sz}px;height:${sz}px;right:26px;bottom:20px;opacity:${r.fire_button.opacity_percent/100}">🔥</div><div style="position:absolute;left:18px;bottom:16px;width:44px;height:44px;border-radius:50%;border:2px dashed #3a4260"></div><div style="position:absolute;inset:0;display:grid;place-items:center;color:#3a4260;font-size:11px">معاينة تقريبية لحجم الزر</div>`;
+  const y={head:26,neck:46,chest:76}[r.aim.zone];$('#aimDot').setAttribute('cy',y);$('#aimDot2').setAttribute('cy',y);
+  $('#rAim').textContent=r.aim.explanation;$('#rDrag').innerHTML=r.aim.drag_tips.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('#rHud').innerHTML=r.hud_tips.map(t=>`<li>${esc(t)}</li>`).join('');$('#rGfx').innerHTML=r.graphics_tips.map(t=>`<li>⚙️ ${esc(t)}</li>`).join('');
+  const L=a=>a.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.domain)} — ${esc(s.title)}</a>`).join('')||'<div class="note">التحليل ماحددش مصادر بعينها.</div>';
+  $('#rSrc').innerHTML=L(r.sources);$('#rAll').innerHTML=L(r.all_sources||[]);
+  hist=[];$('#chat').innerHTML='';
+  $('#resWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#genBtn').onclick=()=>generate({feedback:$('#fb').value.trim()});
+$('#regenBtn').onclick=()=>{const fbk=hist.filter(m=>m.role==='user').map(m=>m.content).join(' | ')||$('#fb').value.trim();generate({feedback:fbk.slice(0,380),prev:lastResult&&lastResult.sensitivity})};
+async function ask(){
+  const q=$('#q').value.trim();if(!q||!lastResult)return;$('#q').value='';
+  add('u',q);hist.push({role:'user',content:q});$('#askBtn').disabled=true;
+  const w=add('a','...');
+  try{const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,history:hist.slice(0,-1),device:lastResult.device,result:{sensitivity:lastResult.sensitivity,dpi:lastResult.dpi,fire_button:lastResult.fire_button,aim:lastResult.aim.zone}})});const j=await r.json();w.textContent=j.answer||j.error||'حصل خطأ';if(j.answer)hist.push({role:'assistant',content:j.answer})}catch(e){w.textContent='مفيش اتصال'}
+  $('#askBtn').disabled=false;
+}
+function add(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('#chat').appendChild(d);$('#chat').scrollTop=1e6;return d}
+$('#askBtn').onclick=ask;$('#q').onkeydown=e=>{if(e.key==='Enter')ask()};
+</script>
+</body></html>
