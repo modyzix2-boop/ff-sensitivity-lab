@@ -163,9 +163,9 @@ async function runGenerate(job, d) {
     const toRead = [...cand.filter(s => !social.test(s.url)).slice(0, 7), ...cand.filter(s => /(youtube\.com\/watch|tiktok\.com)/.test(s.url)).slice(0, 3)];
     const pages = await Promise.all(toRead.map(async s => ({ s, t: await readPage(s.url) })));
     const sources = [];
-    pages.forEach(p => { if (p.t) sources.push({ title: p.s.title, url: p.s.url, domain: domain(p.s.url), how: social.test(p.s.url) ? 'socialpage' : 'page', text: relevant(p.t, name) }); });
+    pages.forEach(p => { if (p.t) sources.push({ title: p.s.title, url: p.s.url, domain: domain(p.s.url), how: social.test(p.s.url) ? 'socialpage' : 'page', text: (social.test(p.s.url) ? p.s.snippet + '\n' : '') + relevant(p.t, name) }); });
     const readOk = sources.length;
-    cand.forEach(s => { if (sources.some(x => x.url === s.url)) return; if (sources.length >= 16) return; if (s.snippet.length > 60) sources.push({ title: s.title, url: s.url, domain: domain(s.url), how: social.test(s.url) ? 'social' : 'snippet', text: s.snippet }); });
+    cand.forEach(s => { if (sources.some(x => x.url === s.url)) return; if (sources.length >= 22) return; if (s.snippet.length > 60) sources.push({ title: s.title, url: s.url, domain: domain(s.url), how: social.test(s.url) ? 'social' : 'snippet', text: s.snippet }); });
     stage(job, 'read', `قريت ${readOk} صفحة كاملة، و${sources.length - readOk} مصدر تاني من مقتطفات البحث (الفيديوهات: بقرا الوصف والصفحة مش بسمع الصوت)`, 'done');
 
     // 3) extract numbers per source
