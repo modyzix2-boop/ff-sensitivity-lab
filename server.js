@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const crypto = require('crypto');
 const API = process.env.AI_BASE || 'https://masaedi-web.onrender.com';
-const KEY = process.env.AI_KEY || '';
+const KEY = (process.env.AI_KEY || '').trim();
 const PORT = +process.env.PORT || 7860;
 const HTML = fs.readFileSync(__dirname + '/index.html');
 

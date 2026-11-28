@@ -207,8 +207,8 @@ $('#findBtn').onclick=async()=>{
   const ram=navigator.deviceMemory,cores=navigator.hardwareConcurrency,g=gpu();
   st[1][1]='done';dstages(st);
   const hz=await measureHz();st[2][1]='done';dstages(st);
-  detected={model,hz,density:Math.round(dpr*160),dpr};
   const matched=DEVS.find(d=>d.codes.some(c=>model.toUpperCase().startsWith(c)));
+  detected={model,hz,density:matched?Math.round(dpr*160):undefined,dpr};
   let h='';
   h+=stat('الموديل (من المتصفح)',model||'غير معروف');
   if(matched)h+=stat('اتعرفنا عليه',matched.n);
@@ -232,7 +232,7 @@ $('#findBtn').onclick=async()=>{
 let timer;
 async function generate(extra){
   const d=gather();if(!d){alert('اختار جهازك الأول (أو اكتب اسمه لو "جهاز تاني")');return}
-  if(detected.hz&&!d.hz)d.hz=detected.hz;
+  
   Object.assign(d,extra||{});lastReq=d;
   $('#genBtn').disabled=true;$('#regenBtn').disabled=true;$('#resWrap').classList.add('hide');$('#prog').classList.remove('hide');$('#stages').innerHTML='';
   $('#prog').scrollIntoView({behavior:'smooth',block:'start'});
