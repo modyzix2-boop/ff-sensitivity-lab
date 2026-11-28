@@ -25,4 +25,5 @@ jobs:
       - name: Release
         if: startsWith(github.ref, 'refs/tags/')
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
-        run: gh release create "${GITHUB_REF_NAME}" FFSensLab.apk --title "FF Sensitivity Lab ${GITHUB_REF_NAME}" --notes "Android app: reads real device model, RAM, chip, screen, DPI, refresh rate." 
+        run: |
+          gh release create "${GITHUB_REF_NAME}" FFSensLab.apk --title "FF Sensitivity Lab ${GITHUB_REF_NAME}" --notes "Android app that reads real device model, RAM, chip, screen, DPI and refresh rate."
